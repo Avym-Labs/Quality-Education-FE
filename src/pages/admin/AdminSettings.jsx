@@ -361,7 +361,7 @@ export default function AdminSettings() {
             <div>
               <h2 className="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary font-bold">
                 {activeView === 'menu' && 'Account'}
-                {activeView === 'org-branding' && 'Organization Branding'}
+                {activeView === 'org-branding' && 'Organization Settings'}
                 {activeView === 'my-profile' && 'Account Credentials'}
                 {activeView === 'teachers' && 'Faculty Access Control'}
                 {activeView === 'students' && 'Student Access Control'}
@@ -399,7 +399,7 @@ export default function AdminSettings() {
               <div className="flex items-center gap-3">
                 <Icon name="apartment" className="text-primary text-xl" />
                 <div className="text-left">
-                  <h4 className="text-xs font-bold text-on-surface">Organization Logo & Name</h4>
+                  <h4 className="text-xs font-bold text-on-surface">Organization Settings</h4>
                   <p className="text-[10px] text-outline font-semibold">Add or edit your organization photo/logo and display name</p>
                 </div>
               </div>
@@ -521,7 +521,7 @@ export default function AdminSettings() {
         {activeView === 'org-branding' && (
           <section className="bg-surface-container-lowest rounded-[24px] p-6 shadow-sm border border-outline-variant/35 space-y-6 animate-scaleIn">
             <div className="flex justify-between items-center pb-2 border-b border-outline-variant/15">
-              <h3 className="text-xs font-black text-on-surface uppercase tracking-wider">Organization Logo & Name</h3>
+              <h3 className="text-xs font-black text-on-surface uppercase tracking-wider">Organization Settings</h3>
               <button 
                 onClick={() => setActiveView('menu')}
                 className="text-[10px] font-bold text-primary hover:underline flex items-center gap-0.5"
@@ -595,7 +595,7 @@ export default function AdminSettings() {
                 disabled={savingOrgName}
                 className="w-full py-3 bg-gradient-to-r from-[#6351E0] to-[#DD62F2] text-white font-bold text-xs rounded-xl shadow-md hover:opacity-95 active:scale-98 transition-all disabled:opacity-50"
               >
-                {savingOrgName ? 'Saving...' : 'Save Organization Name'}
+                {savingOrgName ? 'Saving...' : 'Save Changes'}
               </button>
             </form>
           </section>
