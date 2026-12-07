@@ -177,10 +177,15 @@ export default function TeacherReports() {
             
             {/* Report Header */}
             <div className="flex justify-between items-start border-b-2 border-gray-800 pb-4">
-              <div>
-                <h1 className="text-xl font-black tracking-tight text-gray-900 uppercase">{t('teacherReports.schoolName')}</h1>
-                <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mt-0.5">{t('teacherReports.officialReportCard')}</p>
-                <p className="text-[10px] font-semibold text-gray-400 mt-1">{t('teacherReports.academicTerm')}</p>
+              <div className="flex items-center gap-3">
+                {user?.org_logo_url && (
+                  <img src={user.org_logo_url} alt={user.org_name || 'Organization'} className="w-11 h-11 rounded-xl object-cover border border-gray-200" />
+                )}
+                <div>
+                  <h1 className="text-xl font-black tracking-tight text-gray-900 uppercase">{user?.org_name || t('teacherReports.schoolName')}</h1>
+                  <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mt-0.5">{t('teacherReports.officialReportCard')}</p>
+                  <p className="text-[10px] font-semibold text-gray-400 mt-1">{t('teacherReports.academicTerm')}</p>
+                </div>
               </div>
               <div className="text-right">
                 <span className="px-3 py-1 bg-gray-100 text-gray-800 border border-gray-200 text-[10px] font-black rounded uppercase">

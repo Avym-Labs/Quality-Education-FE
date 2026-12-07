@@ -6,13 +6,23 @@ import DashboardLayout from '../../components/layout/DashboardLayout'
 import Icon from '../../components/common/Icon'
 import LanguageSelector from '../../components/common/LanguageSelector'
 import DeleteAccountSection from '../../components/common/DeleteAccountSection'
+import defaultLogo from '../../assets/logo.png'
 
 export default function AdminSettings() {
   const navigate = useNavigate()
-  const { user, logout } = useAuth()
+  const { user, logout, refreshUser } = useAuth()
 
-  // activeView: 'menu' | 'my-profile' | 'teachers' | 'students' | 'switch-profile'
+  // activeView: 'menu' | 'org-branding' | 'my-profile' | 'teachers' | 'students' | 'switch-profile'
   const [activeView, setActiveView] = useState('menu')
+
+  // Organization Branding State
+  const [orgName, setOrgName] = useState(user?.org_name || '')
+  const [uploadingLogo, setUploadingLogo] = useState(false)
+  const [savingOrgName, setSavingOrgName] = useState(false)
+
+  useEffect(() => {
+    if (user?.org_name) setOrgName(user.org_name)
+  }, [user?.org_name])
 
   const [savedAccounts, setSavedAccounts] = useState([])
   useEffect(() => {
@@ -97,6 +107,68 @@ export default function AdminSettings() {
       setStudentPhone('')
     }
     setStudentPassword('')
+  }
+
+  const handleOrgLogoUpload = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (file.size > 2 * 1024 * 1024) {
+      setMessage('Logo image must be 2MB or smaller.')
+      return
+    }
+    setUploadingLogo(true)
+    setMessage('')
+    try {
+      const formData = new FormData()
+      formData.append('file', file)
+      await api.post('/organizations/me/logo', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      await refreshUser()
+      setMessage('Organization logo updated successfully!')
+    } catch (err) {
+      console.error(err)
+      setMessage(err.response?.data?.error || 'Failed to upload organization logo.')
+    } finally {
+      setUploadingLogo(false)
+      e.target.value = ''
+    }
+  }
+
+  const handleRemoveOrgLogo = async () => {
+    setUploadingLogo(true)
+    setMessage('')
+    try {
+      await api.delete('/organizations/me/logo')
+      await refreshUser()
+      setMessage('Organization logo removed successfully!')
+    } catch (err) {
+      console.error(err)
+      setMessage(err.response?.data?.error || 'Failed to remove organization logo.')
+    } finally {
+      setUploadingLogo(false)
+    }
+  }
+
+  const handleSaveOrgName = async (e) => {
+    e.preventDefault()
+    const trimmed = orgName.trim()
+    if (!trimmed) {
+      setMessage('Organization name cannot be empty.')
+      return
+    }
+    setSavingOrgName(true)
+    setMessage('')
+    try {
+      await api.patch('/organizations/me/branding', { name: trimmed })
+      await refreshUser()
+      setMessage('Organization name updated successfully!')
+    } catch (err) {
+      console.error(err)
+      setMessage(err.response?.data?.error || 'Failed to update organization name.')
+    } finally {
+      setSavingOrgName(false)
+    }
   }
 
   // Save Self
@@ -289,6 +361,7 @@ export default function AdminSettings() {
             <div>
               <h2 className="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary font-bold">
                 {activeView === 'menu' && 'Account'}
+                {activeView === 'org-branding' && 'Organization Branding'}
                 {activeView === 'my-profile' && 'Account Credentials'}
                 {activeView === 'teachers' && 'Faculty Access Control'}
                 {activeView === 'students' && 'Student Access Control'}
@@ -297,6 +370,7 @@ export default function AdminSettings() {
               </h2>
               <p className="text-on-surface-variant text-xs font-semibold mt-0.5">
                 {activeView === 'menu' && 'Select an account option to manage credentials or switcher profiles.'}
+                {activeView === 'org-branding' && 'Customize your organization logo/photo and display name across the web and mobile app.'}
                 {activeView === 'my-profile' && 'Edit your administrative login profile.'}
                 {activeView === 'teachers' && 'Manage faculty email and password credentials.'}
                 {activeView === 'students' && 'Manage student email and password credentials.'}
@@ -317,6 +391,21 @@ export default function AdminSettings() {
         {/* View 1: Root Menu */}
         {activeView === 'menu' && (
           <div className="space-y-3.5 animate-fadeIn">
+            {/* Organization Branding */}
+            <div 
+              onClick={() => setActiveView('org-branding')}
+              className="flex items-center justify-between p-4 bg-surface-container-lowest border border-outline-variant/35 rounded-2xl hover:bg-surface-container-low transition-colors cursor-pointer group"
+            >
+              <div className="flex items-center gap-3">
+                <Icon name="apartment" className="text-primary text-xl" />
+                <div className="text-left">
+                  <h4 className="text-xs font-bold text-on-surface">Organization Logo & Name</h4>
+                  <p className="text-[10px] text-outline font-semibold">Add or edit your organization photo/logo and display name</p>
+                </div>
+              </div>
+              <Icon name="chevron_right" className="text-outline group-hover:translate-x-0.5 transition-transform text-lg" />
+            </div>
+
             {/* Account Settings */}
             <div 
               onClick={() => setActiveView('my-profile')}
@@ -426,6 +515,90 @@ export default function AdminSettings() {
 
             <DeleteAccountSection />
           </div>
+        )}
+
+        {/* View: Organization Branding */}
+        {activeView === 'org-branding' && (
+          <section className="bg-surface-container-lowest rounded-[24px] p-6 shadow-sm border border-outline-variant/35 space-y-6 animate-scaleIn">
+            <div className="flex justify-between items-center pb-2 border-b border-outline-variant/15">
+              <h3 className="text-xs font-black text-on-surface uppercase tracking-wider">Organization Logo & Name</h3>
+              <button 
+                onClick={() => setActiveView('menu')}
+                className="text-[10px] font-bold text-primary hover:underline flex items-center gap-0.5"
+              >
+                <Icon name="arrow_back" className="text-[12px]" />
+                <span>Settings List</span>
+              </button>
+            </div>
+
+            {/* Logo Upload & Preview */}
+            <div className="flex flex-col sm:flex-row items-center gap-5 p-4 rounded-2xl bg-surface-container-low/50 border border-outline-variant/25">
+              <div className="w-20 h-20 rounded-2xl bg-white border border-outline-variant/30 shadow-sm overflow-hidden flex items-center justify-center shrink-0">
+                <img
+                  src={user?.org_logo_url || defaultLogo}
+                  alt={user?.org_name || 'Organization Logo'}
+                  onError={(e) => { e.currentTarget.src = defaultLogo }}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="flex-1 text-center sm:text-left space-y-2">
+                <div>
+                  <h4 className="text-xs font-bold text-on-surface">Organization Photo / Logo</h4>
+                  <p className="text-[10px] text-outline font-semibold mt-0.5">
+                    PNG, JPG, WEBP or GIF up to 2MB. Shown across the website and mobile app for your organization.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
+                  <label className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[11px] font-bold text-white bg-primary hover:opacity-95 cursor-pointer transition-opacity ${uploadingLogo ? 'opacity-60 pointer-events-none' : ''}`}>
+                    <Icon name="upload" className="text-[14px]" />
+                    <span>{uploadingLogo ? 'Uploading...' : (user?.org_logo_url ? 'Change Logo' : 'Upload Logo')}</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      onChange={handleOrgLogoUpload}
+                      disabled={uploadingLogo}
+                      className="hidden"
+                    />
+                  </label>
+                  {user?.org_logo_url && (
+                    <button
+                      type="button"
+                      onClick={handleRemoveOrgLogo}
+                      disabled={uploadingLogo}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-bold text-error bg-red-50 hover:bg-red-100 border border-red-200 transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      <Icon name="delete" className="text-[14px]" />
+                      <span>Remove</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Organization Name Form */}
+            <form onSubmit={handleSaveOrgName} className="space-y-4 text-xs">
+              <div className="flex flex-col gap-1">
+                <label className="font-bold text-[10px] text-on-surface-variant uppercase">Organization Display Name</label>
+                <input 
+                  type="text" 
+                  required
+                  maxLength={120}
+                  value={orgName}
+                  onChange={e => setOrgName(e.target.value)}
+                  placeholder="Enter your school or organization name"
+                  className="bg-surface-container-low/50 border border-outline-variant/40 rounded-xl px-4 py-2.5 text-xs text-on-surface font-semibold focus:outline-none focus:border-primary"
+                />
+              </div>
+
+              <button 
+                type="submit"
+                disabled={savingOrgName}
+                className="w-full py-3 bg-gradient-to-r from-[#6351E0] to-[#DD62F2] text-white font-bold text-xs rounded-xl shadow-md hover:opacity-95 active:scale-98 transition-all disabled:opacity-50"
+              >
+                {savingOrgName ? 'Saving...' : 'Save Organization Name'}
+              </button>
+            </form>
+          </section>
         )}
 
         {/* View 2: My Profile */}

@@ -3036,7 +3036,7 @@ export default function AcademicsHub() {
                 <div className="absolute inset-0 pointer-events-none flex flex-wrap items-center justify-center gap-16 overflow-hidden opacity-[0.03] select-none">
                   {Array.from({ length: 24 }).map((_, i) => (
                     <span key={i} className="text-xs font-black rotate-[-25deg] tracking-widest uppercase">
-                      {t('academicsHub.educoreSecurePreviewOnly')}
+                      {user?.org_name ? `${user.org_name} Secure Preview` : t('academicsHub.educoreSecurePreviewOnly')}
                     </span>
                   ))}
                 </div>
@@ -3092,7 +3092,7 @@ export default function AcademicsHub() {
               {/* Secure Footnote */}
               <div className="p-3 bg-surface-container-low border-t border-outline-variant/20 text-center text-[9px] font-bold text-outline uppercase tracking-wider flex items-center justify-center gap-1.5">
                 <Icon name="lock" className="text-[13px] text-primary" />
-                <span>{t('academicsHub.protectedByEducoreSecurityShield')}</span>
+                <span>{user?.org_name ? `Protected by ${user.org_name} Security Shield Policy` : t('academicsHub.protectedByEducoreSecurityShield')}</span>
               </div>
 
             </div>

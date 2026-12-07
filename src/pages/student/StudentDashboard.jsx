@@ -182,7 +182,7 @@ export default function StudentDashboard() {
                   {tier}
                 </span>
                 <span className="text-xs text-white/80 font-semibold">
-                  {t('topbar.grade')} {user?.grade || '10'}-{user?.section || 'A'} • {t('topbar.academicPrecisionSchool')}
+                  {t('topbar.grade')} {user?.grade || '10'}-{user?.section || 'A'} • {user?.org_name || t('topbar.academicPrecisionSchool')}
                 </span>
               </div>
             </div>

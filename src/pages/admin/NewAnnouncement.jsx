@@ -299,7 +299,7 @@ export default function NewAnnouncement() {
                       </div>
                       <div className="flex flex-col gap-0.5 overflow-hidden w-full">
                         <div className="flex justify-between items-center w-full">
-                          <span className="font-semibold text-[10px] text-primary truncate">{t('newAnnouncement.broadcastLabel')}</span>
+                          <span className="font-semibold text-[10px] text-primary truncate">{user?.org_name ? `${user.org_name} Broadcast` : t('newAnnouncement.broadcastLabel')}</span>
                           <span className="text-[8px] text-on-surface-variant font-medium">{t('newAnnouncement.now')}</span>
                         </div>
                         <h4 className="font-bold text-xs text-on-surface line-clamp-1">

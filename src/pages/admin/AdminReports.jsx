@@ -201,9 +201,16 @@ export default function AdminReports() {
                 
                 {/* Document Official Header */}
                 <div className="flex justify-between items-start border-b-2 border-gray-800 pb-5">
-                  <div>
-                    <h1 className="text-2xl font-black text-gray-900 uppercase tracking-tight">{t('adminReports.institutionalReportsHeader')}</h1>
-                    <p className="text-xs text-gray-400 mt-0.5">{t('adminReports.generated', { date: formatDateDMY(new Date()) })}</p>
+                  <div className="flex items-center gap-3">
+                    {user?.org_logo_url && (
+                      <img src={user.org_logo_url} alt={user.org_name || 'Organization'} className="w-12 h-12 rounded-xl object-cover border border-gray-200" />
+                    )}
+                    <div>
+                      <h1 className="text-2xl font-black text-gray-900 uppercase tracking-tight">
+                        {user?.org_name ? `${user.org_name} Institutional Reports` : t('adminReports.institutionalReportsHeader')}
+                      </h1>
+                      <p className="text-xs text-gray-400 mt-0.5">{t('adminReports.generated', { date: formatDateDMY(new Date()) })}</p>
+                    </div>
                   </div>
                   <div className="text-right">
                   </div>

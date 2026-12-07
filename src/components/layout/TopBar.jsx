@@ -53,8 +53,8 @@ export default function TopBar({ onNotificationClick }) {
             }
           }}
         >
-          {user?.avatar ? (
-            <img src={user.avatar} alt={user.first_name} className="w-full h-full object-cover" />
+          {user?.avatar || user?.org_logo_url ? (
+            <img src={user.avatar || user.org_logo_url} alt={user?.org_name || user?.first_name || 'Organization'} className="w-full h-full object-cover" />
           ) : (
             <div className="w-full h-full bg-primary-fixed flex items-center justify-center">
               <span className="text-primary font-bold text-sm">
@@ -77,10 +77,10 @@ export default function TopBar({ onNotificationClick }) {
           </div>
           <p className="text-xs text-outline font-semibold tracking-wide leading-tight mt-0.5">
             {role === 'student' && (user?.grade
-              ? `${t('topbar.grade')} ${user.grade}-${user?.section || ''} • ${t('topbar.academicPrecisionSchool')}`
-              : t('topbar.academicPrecisionSchool'))}
-            {role === 'teacher' && `${user?.subjects?.length ? `${user.subjects.join(', ')} • ` : ''}${t('topbar.faculty')}`}
-            {role === 'admin' && t('topbar.systemAdministrator')}
+              ? `${t('topbar.grade')} ${user.grade}-${user?.section || ''} • ${user?.org_name || t('topbar.academicPrecisionSchool')}`
+              : (user?.org_name || t('topbar.academicPrecisionSchool')))}
+            {role === 'teacher' && `${user?.subjects?.length ? `${user.subjects.join(', ')} • ` : ''}${user?.org_name || t('topbar.faculty')}`}
+            {role === 'admin' && (user?.org_name ? `${user.org_name} • ${t('topbar.systemAdministrator')}` : t('topbar.systemAdministrator'))}
             {role === 'superadmin' && t('topbar.platformSuiteManager')}
           </p>
         </div>

@@ -68,6 +68,13 @@ export default function DashboardLayout({ children, hideTopBar = false, fixedHei
 
   const items = SIDEBAR_ITEMS[role] || SIDEBAR_ITEMS.student
 
+  const orgLogo = user?.org_logo_url || logo
+  const orgName = user?.org_name || 'Educore'
+
+  useEffect(() => {
+    document.title = user?.org_name || 'EduCore'
+  }, [user?.org_name])
+
   // Which parent nav item (if any) has its submenu expanded — tracked by
   // path rather than label so it doesn't break when the label is translated.
   const [expandedPath, setExpandedPath] = useState(null)
@@ -91,10 +98,15 @@ export default function DashboardLayout({ children, hideTopBar = false, fixedHei
           {/* Logo / Header */}
           <div className="flex items-center gap-3 px-2 py-1 cursor-pointer" onClick={() => navigate(`/${role}/dashboard`)}>
             <div className="w-9 h-9 rounded-xl bg-white flex items-center justify-center shadow-md overflow-hidden shrink-0">
-              <img src={logo} alt="Educore" className="w-full h-full object-cover" />
+              <img
+                src={orgLogo}
+                alt={orgName}
+                onError={(e) => { e.currentTarget.src = logo }}
+                className="w-full h-full object-cover"
+              />
             </div>
-            <div className="text-left">
-              <h2 className="text-base font-black text-on-surface tracking-tight">Educore</h2>
+            <div className="text-left min-w-0">
+              <h2 className="text-base font-black text-on-surface tracking-tight truncate">{orgName}</h2>
               <span className="text-[9px] uppercase tracking-widest text-primary font-bold">{t(`nav.${role}Portal`)}</span>
             </div>
           </div>
