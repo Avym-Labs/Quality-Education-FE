@@ -44,11 +44,15 @@ api.interceptors.response.use(
           }
           const { data } = await refreshPromise
           localStorage.setItem('access_token', data.access)
+          if (data.refresh) localStorage.setItem('refresh_token', data.refresh)
           original.headers.Authorization = `Bearer ${data.access}`
           return api(original)
-        } catch {
-          localStorage.clear()
-          window.location.href = '/login'
+        } catch (refreshErr) {
+          const status = refreshErr?.response?.status
+          if (status === 401 || status === 403) {
+            localStorage.clear()
+            window.location.href = '/login'
+          }
         }
       }
     }
