@@ -27,14 +27,17 @@ const NAV_ITEMS = [
  * view passed via router state.
  */
 export default function AccountSidebar({ active, onSelect }) {
-  const { user, logout } = useAuth()
+  const { user, logout, linkedProfiles = [] } = useAuth()
   const navigate = useNavigate()
   const settingsPath = `/${user?.role || 'student'}/settings`
 
-  const items = NAV_ITEMS.filter((item) => 
-    (!item.teacherOnly || user?.role === 'teacher') && 
-    (!item.studentOnly || user?.role === 'student')
-  )
+  const items = NAV_ITEMS.filter((item) => {
+    if (item.id === 'switch-profile') {
+      return user?.role === 'teacher' || linkedProfiles.length > 0
+    }
+    return (!item.teacherOnly || user?.role === 'teacher') &&
+      (!item.studentOnly || user?.role === 'student')
+  })
 
   const handleSelect = (item) => {
     if (item.externalUrl) {

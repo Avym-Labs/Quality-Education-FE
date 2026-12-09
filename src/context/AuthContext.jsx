@@ -7,6 +7,16 @@ const AuthContext = createContext(null)
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [linkedProfiles, setLinkedProfiles] = useState([])
+
+  const fetchLinkedProfiles = useCallback(async () => {
+    try {
+      const { data } = await api.get('/auth/linked-profiles')
+      setLinkedProfiles(Array.isArray(data?.profiles) ? data.profiles : [])
+    } catch {
+      setLinkedProfiles([])
+    }
+  }, [])
 
   // Refreshes the cached profile from the server — the copy saved at login
   // never otherwise updates on its own, so a class/subject reassignment made
@@ -62,7 +72,11 @@ export function AuthProvider({ children }) {
   // plus an immediate refresh whenever the tab/window regains focus so
   // coming back from being away doesn't wait out the poll interval.
   useEffect(() => {
-    if (!user) return
+    if (!user) {
+      setLinkedProfiles([])
+      return
+    }
+    fetchLinkedProfiles()
     const interval = setInterval(refreshUser, 60000)
     const handleFocus = () => {
       if (document.visibilityState === 'visible') refreshUser()
@@ -162,6 +176,15 @@ export function AuthProvider({ children }) {
     return targetAcc.user_data
   }
 
+  const switchRole = async (targetUserId) => {
+    const { data } = await api.post('/auth/switch-role', { target_user_id: targetUserId })
+    localStorage.setItem('access_token', data.access)
+    localStorage.setItem('refresh_token', data.refresh)
+    localStorage.setItem('user', JSON.stringify(data.user))
+    setUser(data.user)
+    return data.user
+  }
+
   const addAccount = () => {
     const savedRaw = localStorage.getItem('educore_saved_accounts')
     let savedList = savedRaw ? JSON.parse(savedRaw) : []
@@ -187,7 +210,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, switchAccount, addAccount, refreshUser, changeLanguage }}>
+    <AuthContext.Provider value={{ user, loading, linkedProfiles, login, logout, switchAccount, switchRole, addAccount, refreshUser, changeLanguage }}>
       {children}
     </AuthContext.Provider>
   )

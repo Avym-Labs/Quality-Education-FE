@@ -7,10 +7,28 @@ import api from '../../api/axios'
 import Icon from '../common/Icon'
 
 export default function TopBar({ onNotificationClick }) {
-  const { user, logout } = useAuth()
+  const { user, linkedProfiles = [], switchRole } = useAuth()
   const { t } = useTranslation()
   const navigate = useNavigate()
   const role = user?.role || 'student'
+  const [switchingRole, setSwitchingRole] = useState(false)
+  const [switchMenuOpen, setSwitchMenuOpen] = useState(false)
+
+  const handleQuickSwitch = async (target) => {
+    if (switchingRole) return
+    setSwitchingRole(true)
+    setSwitchMenuOpen(false)
+    try {
+      const nextUser = await switchRole(target.id)
+      if (nextUser?.role) {
+        navigate(`/${nextUser.role}/dashboard`, { replace: true })
+      }
+    } catch (err) {
+      console.error('Failed to switch role:', err)
+    } finally {
+      setSwitchingRole(false)
+    }
+  }
 
   // Shared with NotificationCenter so marking something read here reflects
   // instantly instead of waiting on the poll interval.
@@ -86,7 +104,50 @@ export default function TopBar({ onNotificationClick }) {
         </div>
       </div>
       
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1.5 relative">
+        {linkedProfiles.length === 1 && (
+          <button
+            type="button"
+            disabled={switchingRole}
+            onClick={() => handleQuickSwitch(linkedProfiles[0])}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-primary/10 border border-outline-variant/50 text-xs font-bold text-on-surface hover:text-primary transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <Icon name="swap_horiz" className="text-[16px] text-primary" />
+            <span className="hidden sm:inline">
+              Switch to {linkedProfiles[0].role === 'admin' ? 'Admin' : linkedProfiles[0].role === 'teacher' ? 'Teacher' : linkedProfiles[0].role}
+            </span>
+            <span className="sm:hidden capitalize">{linkedProfiles[0].role}</span>
+          </button>
+        )}
+
+        {linkedProfiles.length > 1 && (
+          <div className="relative">
+            <button
+              type="button"
+              disabled={switchingRole}
+              onClick={() => setSwitchMenuOpen((v) => !v)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-primary/10 border border-outline-variant/50 text-xs font-bold text-on-surface transition-colors cursor-pointer"
+            >
+              <Icon name="swap_horiz" className="text-[16px] text-primary" />
+              <span>Switch Role</span>
+            </button>
+            {switchMenuOpen && (
+              <div className="absolute right-0 mt-2 w-56 bg-surface rounded-2xl shadow-lg border border-outline-variant/40 p-2 z-50 space-y-1">
+                {linkedProfiles.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => handleQuickSwitch(p)}
+                    className="w-full text-left px-3 py-2 rounded-xl hover:bg-surface-container-low flex items-center justify-between text-xs font-bold text-on-surface cursor-pointer"
+                  >
+                    <span className="capitalize">{p.role}</span>
+                    <span className="text-on-surface-variant font-medium truncate ml-2">{p.full_name}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Notifications Icon with Unread Badge count */}
         <div className="relative">

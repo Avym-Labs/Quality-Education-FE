@@ -92,11 +92,19 @@ export default function LoginPage() {
             <img src={logo} alt="Quality Education" className="h-20 w-20 object-contain" />
           </div>
 
-          {siblingProfiles.length > 0 ? (
+          {siblingProfiles.length > 0 ? (() => {
+            const hasNonStudent = siblingProfiles.some((p) => p.role && p.role !== 'student')
+            return (
             <div>
               <div className="mb-stack-lg">
-                <h1 className="text-headline-lg font-semibold text-on-surface">Select Student</h1>
-                <p className="text-body-md text-on-surface-variant">Multiple students are registered under this mobile number. Choose which profile to open:</p>
+                <h1 className="text-headline-lg font-semibold text-on-surface">
+                  {hasNonStudent ? 'Choose Account Role' : 'Select Student'}
+                </h1>
+                <p className="text-body-md text-on-surface-variant">
+                  {hasNonStudent
+                    ? 'Multiple roles are linked to these credentials. Select how you want to continue:'
+                    : 'Multiple students are registered under this mobile number. Choose which profile to open:'}
+                </p>
               </div>
 
               {error && (
@@ -107,31 +115,56 @@ export default function LoginPage() {
               )}
 
               <div className="space-y-3 mb-6">
-                {siblingProfiles.map((p) => (
+                {siblingProfiles.map((p) => {
+                  const role = p.role || 'student'
+                  const roleLabel = role === 'admin' ? 'Admin' : role === 'teacher' ? 'Teacher' : role === 'superadmin' ? 'Superadmin' : 'Student'
+                  const roleIcon = role === 'admin' ? 'admin_panel_settings' : role === 'teacher' ? 'school' : null
+                  const badgeStyle = role === 'admin'
+                    ? 'bg-emerald-500/10 text-emerald-700'
+                    : role === 'teacher'
+                      ? 'bg-blue-500/10 text-blue-700'
+                      : 'bg-primary/10 text-primary'
+                  const subtitle = role === 'admin'
+                    ? (p.org_name || 'Organization Administration')
+                    : role === 'teacher'
+                      ? ([
+                          Array.isArray(p.subjects) && p.subjects.length ? p.subjects.join(', ') : null,
+                          Array.isArray(p.assigned_classes) && p.assigned_classes.length ? p.assigned_classes.join(', ') : null,
+                        ].filter(Boolean).join(' • ') || p.org_name || 'Faculty Portal')
+                      : `${p.grade ? `Class ${p.grade}${p.section ? '-' + p.section : ''}` : 'Student'}${p.roll_number ? ` • Roll ${p.roll_number}` : ''}`
+
+                  return (
                   <button
                     key={p.id}
                     type="button"
                     onClick={() => handleSelectProfile(p)}
                     disabled={loading}
-                    className="w-full text-left p-4 rounded-2xl border border-outline-variant hover:border-primary hover:bg-primary/5 transition-all flex items-center justify-between group"
+                    className="w-full text-left p-4 rounded-2xl border border-outline-variant hover:border-primary hover:bg-primary/5 transition-all flex items-center justify-between group cursor-pointer"
                   >
-                    <div className="flex items-center gap-3.5">
-                      <div className="w-12 h-12 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-title-md group-hover:scale-105 transition-transform">
-                        {p.first_name?.[0]?.toUpperCase() || 'S'}
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className={`w-12 h-12 rounded-full font-bold flex items-center justify-center text-title-md group-hover:scale-105 transition-transform shrink-0 ${badgeStyle}`}>
+                        {roleIcon ? <Icon name={roleIcon} /> : (p.first_name?.[0]?.toUpperCase() || 'S')}
                       </div>
-                      <div>
-                        <h3 className="text-title-md font-semibold text-on-surface group-hover:text-primary transition-colors">
-                          {p.full_name || `${p.first_name} ${p.last_name}`}
-                        </h3>
-                        <p className="text-body-sm text-on-surface-variant">
-                          {p.grade ? `Class ${p.grade}${p.section ? '-' + p.section : ''}` : 'Student'}
-                          {p.roll_number ? ` • Roll ${p.roll_number}` : ''}
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-title-md font-semibold text-on-surface group-hover:text-primary transition-colors truncate">
+                            {p.full_name || `${p.first_name} ${p.last_name}`}
+                          </h3>
+                          {hasNonStudent && (
+                            <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${badgeStyle}`}>
+                              {roleLabel}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-body-sm text-on-surface-variant truncate">
+                          {subtitle}
                         </p>
                       </div>
                     </div>
-                    <Icon name="arrow_forward" className="text-outline group-hover:text-primary group-hover:translate-x-1 transition-all" />
+                    <Icon name="arrow_forward" className="text-outline group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
                   </button>
-                ))}
+                  )
+                })}
               </div>
 
               <button
@@ -143,7 +176,8 @@ export default function LoginPage() {
                 Back to sign in
               </button>
             </div>
-          ) : (
+            )
+          })() : (
             <>
               <div className="mb-stack-lg">
                 <h1 className="text-headline-lg font-semibold text-on-surface">Welcome back</h1>
